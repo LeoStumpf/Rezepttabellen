@@ -41,7 +41,7 @@ const normHash = (h: string) => '#/' + h.replace(/^#?\/?/, '');
 
 export const router = $state({ route: parse(location.hash) });
 
-// Scroll-Position je Seite merken, damit „Zurück“ zur Übersicht an der alten Stelle landet
+// Scroll-Position je Seite merken, damit „Zurück“ an der alten Stelle landet (Übersicht, Gruppenseite)
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const scrollPositionen = new Map<string, number>();
 let aktuellerScroll = 0;
@@ -59,7 +59,10 @@ window.addEventListener('hashchange', () => {
   scrollPositionen.set(verlauf[verlauf.length - 1], aktuellerScroll);
   if (ersetzt) verlauf[verlauf.length - 1] = neu;
   else if (verlauf.length > 1 && verlauf[verlauf.length - 2] === neu) verlauf.pop(); // zurück
-  else verlauf.push(neu);
+  else {
+    verlauf.push(neu);
+    scrollPositionen.delete(neu); // neu geöffnet, nicht „Zurück“: oben anfangen
+  }
   ersetzt = false;
   router.route = parse(location.hash);
   aktuellerScroll = 0;

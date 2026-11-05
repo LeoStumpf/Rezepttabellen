@@ -7,7 +7,7 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { ernaehrungVon, formatDauer } from '@mrt/shared';
+  import { ernaehrungVon, formatDauer, gruppenText } from '@mrt/shared';
   import { ERNAEHRUNG_ICON, eintragHref, zutatenWort } from '../uebersicht.ts';
   import Bild from './Bild.svelte';
 
@@ -70,7 +70,7 @@
       <div class="bild"><Bild rezept={e.r} name={e.r.bild} breite={1200} alt={e.r.titel} /></div>
       <div class="text">
         <h2>{#if e.favorit}<span class="stern" aria-label="Favorit">★</span>{' '}{/if}{#if e.varianten && e.r.variante}{e.r.variante.gruppe}{:else}{e.r.titel}{/if}</h2>
-        {#if e.varianten && e.varianten > 1}<p class="unter">⧉ {e.varianten} Varianten zum Vergleichen</p>
+        {#if e.varianten && e.varianten > 1}<p class="unter">{gruppenText(e.r, e.varianten)}</p>
         {:else if e.r.untertitel}<p class="unter">{e.r.untertitel}</p>{/if}
         <p class="meta">
           {#if form}<span>{ERNAEHRUNG_ICON[form]} {form}</span>{/if}

@@ -24,13 +24,15 @@ export const RezeptSchema = z.object({
   id: z.string().min(1),
   titel: z.string().min(1),
   untertitel: z.string().optional(),
-  /** Rezepte mit derselben `gruppe` sind Varianten voneinander (z. B. Apfelkuchen: Versunken, Streusel …) */
+  /** Rezepte mit derselben `gruppe` gehören zusammen: als Varianten (Apfelkuchen: Versunken, Streusel …) oder als Kollektion (Quesadillas) */
   variante: z
     .object({
       gruppe: z.string().min(1),
       name: z.string().min(1),
       /** Reihenfolge in der Gruppe (sonst alphabetisch) */
       nr: z.number().int().optional(),
+      /** `kollektion`: verschiedene Rezepte zu einem Thema, ohne Zutatenvergleich (Standard: `variante`) */
+      art: z.enum(['variante', 'kollektion']).optional(),
     })
     .strict()
     .optional(),

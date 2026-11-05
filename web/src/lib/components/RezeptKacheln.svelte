@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ernaehrungVon, formatDauer } from '@mrt/shared';
+  import { ernaehrungVon, formatDauer, gruppenText } from '@mrt/shared';
   import { ERNAEHRUNG_ICON, eintragHref, zutatenWort, type UebersichtEintrag } from '../uebersicht.ts';
   import { vorWann } from '../verlauf.ts';
   import Bild from './Bild.svelte';
@@ -15,7 +15,7 @@
         <div class="bild"><Bild rezept={r} name={r.bild} breite={600} alt={r.titel} /></div>
         <div class="text">
           <h2>{#if favorit}<span class="stern" aria-label="Favorit">★</span>{' '}{/if}{#if varianten && r.variante}{r.variante.gruppe}{:else}{r.titel}{/if}</h2>
-          {#if varianten && varianten > 1}<p class="unter varianten">⧉ {varianten} Varianten zum Vergleichen</p>
+          {#if varianten && varianten > 1}<p class="unter varianten">{gruppenText(r, varianten)}</p>
           {:else if r.untertitel}<p class="unter">{r.untertitel}</p>{/if}
           {#if k}
             <p class="kuehl">

@@ -110,6 +110,8 @@ signed with the same key as the installed app, so serve the same APK flavour you
   **cooking log** with optional ★ rating and note.
 - **Variants**: recipes that share a core (apple cake: sunken, crumble, covered…) form a group
   shown as one tile, with a comparison of the common base and the extras each variant needs.
+- **Collections**: different recipes on one theme (quesadillas, Asian noodles) also share one tile,
+  but open a plain page of recipes without the comparison.
 
 **Pantry and shopping**
 - **Vorrat** (pantry): every item is *da* / *knapp* / *leer* (have / low / out) in a category.
@@ -167,7 +169,7 @@ schritte:
   - id: s2
     text: Butter schmelzen, Zwiebeln 30–40 min karamellisieren
     nimmt: [ s1, butter1 ]        # ingredients and/or earlier steps
-variante: { gruppe: Apfelkuchen, name: Mit Streuseln, nr: 2 }   # optional
+variante: { gruppe: Apfelkuchen, name: Mit Streuseln, nr: 2 }   # optional; add `art: kollektion` for a collection
 ```
 
 Every ingredient and every step is "taken" (`nimmt`) exactly once; the table is built from that.

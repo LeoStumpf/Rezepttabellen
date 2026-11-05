@@ -1,9 +1,25 @@
 import { describe, it, expect } from 'vitest';
-import { vergleicheVarianten, variantenDerGruppe, leseRezeptYaml, rezeptZuYaml, type Rezept } from './index.ts';
+import { gruppenText, istKollektion, vergleicheVarianten, variantenDerGruppe, leseRezeptYaml, rezeptZuYaml, type Rezept } from './index.ts';
 
 const rezept = (zutaten: Rezept['zutaten']): Rezept => ({ id: 'x', titel: 'T', tags: [], bilder: [], schritte: [], zutaten });
 
 describe('Varianten', () => {
+  it('erkennt Kollektionen und benennt die Kachel passend', () => {
+    const variante = { variante: { gruppe: 'Apfelkuchen', name: 'Versunken' } };
+    const kollektion = { variante: { gruppe: 'Quesadillas', name: 'Käse', art: 'kollektion' as const } };
+    expect(istKollektion([variante, variante])).toBe(false);
+    expect(istKollektion([variante, kollektion])).toBe(true);
+    expect(istKollektion([{}])).toBe(false);
+    expect(gruppenText(variante, 7)).toBe('⧉ 7 Varianten zum Vergleichen');
+    expect(gruppenText(kollektion, 4)).toBe('⧉ 4 Rezepte');
+  });
+
+  it('behält die Art der Gruppe beim Speichern', () => {
+    const r: Rezept = { ...rezept([]), variante: { gruppe: 'Quesadillas', name: 'Käse', nr: 2, art: 'kollektion' } };
+    const zurueck = leseRezeptYaml(rezeptZuYaml(r));
+    expect(zurueck.ok && zurueck.rezept.variante).toEqual(r.variante);
+  });
+
   it('sortiert nach nr, dann nach Name', () => {
     const liste = [
       { id: 'a', variante: { gruppe: 'Apfelkuchen', name: 'Streusel' } },

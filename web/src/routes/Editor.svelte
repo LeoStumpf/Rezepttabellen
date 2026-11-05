@@ -23,6 +23,7 @@
   let variantenGruppe = $state('');
   let variantenName = $state('');
   let variantenNr = $state<number | undefined>();
+  let gruppenArt = $state<'variante' | 'kollektion'>('variante');
   let portionen = $state('4');
   let gesamt = $state('');
   let aktiv = $state('');
@@ -48,6 +49,7 @@
     variantenGruppe = r.variante?.gruppe ?? '';
     variantenName = r.variante?.name ?? '';
     variantenNr = r.variante?.nr;
+    gruppenArt = r.variante?.art ?? 'variante';
     portionen = r.portionen ? String(r.portionen) : '';
     gesamt = r.zeit?.gesamt_min != null ? String(r.zeit.gesamt_min) : '';
     aktiv = r.zeit?.aktiv_min != null ? String(r.zeit.aktiv_min) : '';
@@ -133,7 +135,7 @@
       id: rezeptId,
       titel: titel.trim(),
       untertitel: untertitel.trim() || undefined,
-      variante: variantenGruppe.trim() ? { gruppe: variantenGruppe.trim(), name: variantenName.trim() || titel.trim(), nr: variantenNr } : undefined,
+      variante: variantenGruppe.trim() ? { gruppe: variantenGruppe.trim(), name: variantenName.trim() || titel.trim(), nr: variantenNr, art: gruppenArt === 'kollektion' ? 'kollektion' : undefined } : undefined,
       portionen: zahl(portionen),
       zeit: g != null || a != null ? { gesamt_min: g, aktiv_min: a } : undefined,
       tags: tags.split(',').map((t) => t.trim()).filter(Boolean),
@@ -303,8 +305,14 @@
     <section class="karte raster2">
       <div class="breit"><label>Titel <input type="text" bind:value={titel} placeholder="z. B. Linguine mit karamellisierten Zwiebeln" /></label></div>
       <div class="breit"><label>Untertitel <input type="text" bind:value={untertitel} /></label></div>
-      <label>Variante von (Gruppe) <input type="text" bind:value={variantenGruppe} placeholder="z. B. Apfelkuchen" /></label>
-      <label>Name der Variante <input type="text" bind:value={variantenName} placeholder="z. B. mit Streuseln" disabled={!variantenGruppe.trim()} /></label>
+      <label>Gruppe <input type="text" bind:value={variantenGruppe} placeholder="z. B. Apfelkuchen" /></label>
+      <label>Name in der Gruppe <input type="text" bind:value={variantenName} placeholder="z. B. mit Streuseln" disabled={!variantenGruppe.trim()} /></label>
+      <label>Art der Gruppe
+        <select bind:value={gruppenArt} disabled={!variantenGruppe.trim()}>
+          <option value="variante">Varianten (mit Zutatenvergleich)</option>
+          <option value="kollektion">Kollektion (verschiedene Rezepte)</option>
+        </select>
+      </label>
       <label>Portionen <input type="text" inputmode="numeric" bind:value={portionen} /></label>
       <div>
         <label>Tags (kommagetrennt) <input type="text" bind:value={tags} placeholder="Pasta, Vegetarisch" /></label>

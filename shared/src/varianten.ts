@@ -10,6 +10,16 @@ export function variantenDerGruppe<T extends Pick<RezeptInfo, 'variante'>>(liste
     .sort((a, b) => (a.variante!.nr ?? 999) - (b.variante!.nr ?? 999) || a.variante!.name.localeCompare(b.variante!.name, 'de'));
 }
 
+/** Eine Gruppe ist Kollektion, sobald ein Mitglied so markiert ist: dann gibt es keinen Zutatenvergleich. */
+export function istKollektion(liste: Pick<RezeptInfo, 'variante'>[]): boolean {
+  return liste.some((r) => r.variante?.art === 'kollektion');
+}
+
+/** Zeile auf der Kachel einer Gruppe. */
+export function gruppenText(r: Pick<RezeptInfo, 'variante'>, anzahl: number): string {
+  return istKollektion([r]) ? `⧉ ${anzahl} Rezepte` : `⧉ ${anzahl} Varianten zum Vergleichen`;
+}
+
 /** Eine Zeile im Vergleich: dieselbe Zutat in allen Varianten. */
 export interface VergleichsZeile {
   name: string;

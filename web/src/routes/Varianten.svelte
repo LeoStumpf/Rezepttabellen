@@ -1,10 +1,13 @@
 <script lang="ts">
-  import { formatDauer, vergleicheVarianten, variantenDerGruppe, type Rezept } from '@mrt/shared';
+  import { tick } from 'svelte';
+  import { ernaehrungVon, formatDauer, istKollektion, vergleicheVarianten, variantenDerGruppe, type Rezept } from '@mrt/shared';
   import { store } from '../lib/app.ts';
+  import { scrollWiederherstellen } from '../lib/router.svelte.ts';
   import type { RezeptVoll } from '../lib/storage/types.ts';
+  import { ERNAEHRUNG_ICON } from '../lib/uebersicht.ts';
   import Bild from '../lib/components/Bild.svelte';
 
-  /** Alle Varianten einer Gruppe nebeneinander: was alle gemeinsam haben, und was nur manche dazunehmen. */
+  /** Alle Rezepte einer Gruppe. Varianten mit Zutatenvergleich (was alle gemeinsam haben, was nur manche dazunehmen), Kollektionen ohne. */
   let { gruppe }: { gruppe: string } = $props();
 
   let varianten = $state<(RezeptVoll & { rezept: Rezept })[]>([]);
@@ -16,9 +19,13 @@
     .then((l) => Promise.all(variantenDerGruppe(l, gruppe).map((i) => store.laden(i.id))))
     .then((alle) => (varianten = alle.filter((d): d is RezeptVoll & { rezept: Rezept } => !!d.rezept)))
     .catch((e) => (fehler = (e as Error).message))
-    .finally(() => (geladen = true));
+    .finally(() => {
+      geladen = true;
+      void tick().then(scrollWiederherstellen);
+    });
 
-  const zeilen = $derived(vergleicheVarianten(varianten.map((v) => v.rezept)));
+  const kollektion = $derived(istKollektion(varianten.map((v) => v.rezept)));
+  const zeilen = $derived(kollektion ? [] : vergleicheVarianten(varianten.map((v) => v.rezept)));
   const basis = $derived(zeilen.filter((z) => z.basis));
   const extras = $derived(zeilen.filter((z) => !z.basis));
   const href = (v: RezeptVoll) => `#/rezept/${encodeURIComponent(v.id)}`;
@@ -30,16 +37,22 @@
   {#if geladen && !varianten.length && !fehler}<p>Keine Rezepte in dieser Gruppe.</p>{/if}
 
   {#if varianten.length}
-    <p class="leise">{varianten.length} Varianten. Tippe eine an, um sie zu öffnen; unten siehst du, was sie gemeinsam haben und was jede extra braucht.</p>
+    {#if kollektion}
+      <p class="leise">{varianten.length} Rezepte. Tippe eines an, um es zu öffnen.</p>
+    {:else}
+      <p class="leise">{varianten.length} Varianten. Tippe eine an, um sie zu öffnen; unten siehst du, was sie gemeinsam haben und was jede extra braucht.</p>
+    {/if}
     <ul class="karten">
       {#each varianten as v (v.id)}
+        {@const form = ernaehrungVon(v.rezept.tags)}
         <li>
           <a class="karte" href={href(v)}>
             <div class="bild"><Bild rezept={v} name={v.rezept.bilder[0]} breite={500} alt={v.rezept.titel} /></div>
             <div class="text">
-              <h2>{v.rezept.variante?.name}</h2>
+              <h2>{kollektion ? v.rezept.titel : v.rezept.variante?.name}</h2>
               {#if v.rezept.untertitel}<p class="unter">{v.rezept.untertitel}</p>{/if}
               <p class="meta">
+                {#if kollektion && form}<span>{ERNAEHRUNG_ICON[form]} {form}</span>{/if}
                 {#if v.rezept.zeit?.gesamt_min}<span>⏱ {formatDauer(v.rezept.zeit.gesamt_min)}{#if v.rezept.zeit.aktiv_min}{' '}(aktiv {formatDauer(v.rezept.zeit.aktiv_min)}){/if}</span>{/if}
                 {#if v.rezept.portionen}<span>🍽 {v.rezept.portionen}</span>{/if}
                 <span>🥄 {v.rezept.zutaten.length}</span>
@@ -50,6 +63,7 @@
       {/each}
     </ul>
 
+    {#if !kollektion}
     <h2 class="abschnitt">Zutaten im Vergleich</h2>
     <div class="tabelle-rahmen">
       <table>
@@ -82,6 +96,7 @@
       </table>
     </div>
     <p class="leise">Kursiv: in allen Varianten, aber unterschiedlich viel. Gleiche Zutaten innerhalb einer Variante (z. B. Butter für Teig und Streusel) sind zusammengezählt.</p>
+    {/if}
   {/if}
 </div>
 

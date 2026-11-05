@@ -1,20 +1,21 @@
 <script lang="ts">
-  import { variantenDerGruppe, type RezeptInfo } from '@mrt/shared';
+  import { istKollektion, variantenDerGruppe, type RezeptInfo } from '@mrt/shared';
   import { store } from '../app.ts';
   import { wechsleZu } from '../router.svelte.ts';
 
-  /** Umschalter zwischen den Varianten einer Gruppe, oben im Rezept. */
+  /** Umschalter zwischen den Rezepten einer Gruppe, oben im Rezept. */
   let { gruppe, id }: { gruppe: string; id: string } = $props();
 
   let liste = $state<RezeptInfo[]>([]);
   store.liste().then((l) => (liste = l), () => {});
 
   const varianten = $derived(variantenDerGruppe(liste, gruppe));
+  const kollektion = $derived(istKollektion(varianten));
 </script>
 
 {#if varianten.length > 1}
-  <nav class="varianten nicht-drucken" aria-label="Varianten von {gruppe}">
-    <a class="kopf" href="#/varianten/{encodeURIComponent(gruppe)}">⧉ {gruppe} · {varianten.length} Varianten <span class="vergleich">⇄ Vergleichen</span></a>
+  <nav class="varianten nicht-drucken" aria-label="{kollektion ? 'Rezepte' : 'Varianten'} von {gruppe}">
+    <a class="kopf" href="#/varianten/{encodeURIComponent(gruppe)}">⧉ {gruppe} · {varianten.length} {kollektion ? 'Rezepte' : 'Varianten'}{#if !kollektion}{' '}<span class="vergleich">⇄ Vergleichen</span>{/if}</a>
     <div class="chips">
       {#each varianten as v (v.id)}
         <button class="chip" class:aktiv={v.id === id} aria-current={v.id === id ? 'page' : undefined} onclick={() => v.id !== id && wechsleZu(`/rezept/${encodeURIComponent(v.id)}`)}>{v.variante!.name}</button>

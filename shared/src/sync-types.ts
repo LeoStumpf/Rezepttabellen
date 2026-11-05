@@ -42,7 +42,7 @@ export interface RezeptInfo {
   rev: number;
   titel: string;
   untertitel?: string;
-  variante?: { gruppe: string; name: string; nr?: number };
+  variante?: { gruppe: string; name: string; nr?: number; art?: 'variante' | 'kollektion' };
   tags: string[];
   bild?: string;
   bildFehlt: boolean;
