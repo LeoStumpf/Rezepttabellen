@@ -39,7 +39,8 @@ Bildziel: nur das Gerichtsfoto aus dem Buch, ohne Buchfalz, Seitenrand, Text und
 Vorbilder: jedes Rezept in `rezepte/` auf dem Server, z. B. `wuerziges-kokos-linsen-dahl` (aus Fotos entstanden) oder `auberginen-nudeln-mit-sojabutter`. Das Schema steht in `shared/src/schema.ts`, die Einheiten in `shared/src/units.ts`: g kg ml l EL TL Prise Stück Zehe Bund Dose Packung Becher Scheibe „nach Geschmack“.
 
 **Kopfdaten**
-- Alles auf Deutsch. `titel` ist ein natürlicher deutscher Titel. `untertitel` ist der Originaltitel (ohne [VG]/[★]), dann „ – “ und eine kurze Beschreibung.
+- Alles auf Deutsch. `titel` ist ein natürlicher deutscher Titel.
+  - Er beginnt **nie** mit der Ernährungsform („Vegan…“, „Vegetarisch…“, „Veggie…“), sonst landen diese Rezepte beim Sortieren und Suchen alle unter V. Die Ernährungsform kommt in Klammern ans Ende: `Tantanmen-Ramen (Vegan)`, `Lasagne mit Sojaschnetzeln (Vegetarisch)`. `untertitel` ist der Originaltitel (ohne [VG]/[★]), dann „ – “ und eine kurze Beschreibung.
 - `id` ist eine neue UUID (`python3 -c "import uuid;print(uuid.uuid4())"`). Der Ordnername (slug) ist klein, ASCII (ä→ae), mit Bindestrichen.
 - `portionen` kommt aus „Serves“, `zeit.gesamt_min` aus der Zeitangabe (1 hr 15 mins = 75).
 - `quelle.name` ist Buch und Seite, z. B. `MOB Veggie (Buch), S. 100`. Ist keine Seitenzahl lesbar, nur den Buchtitel.
