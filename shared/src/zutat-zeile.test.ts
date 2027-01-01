@@ -28,4 +28,10 @@ describe('zutatAusZeile', () => {
     expect(z('Chiliflocken nach Belieben')).toMatchObject({ einheit: 'nach Geschmack', name: 'Chiliflocken' });
     expect(z('1 Prise Zucker')).toMatchObject({ menge: 1, einheit: 'Prise', name: 'Zucker' });
   });
+
+  it('rechnet nur Zentiliter in Milliliter um', () => {
+    expect(z('2 cloves garlic')).toMatchObject({ menge: 2, einheit: 'Zehe' });
+    expect(z('2 cans tomatoes')).toMatchObject({ menge: 2, einheit: 'Dose' });
+    expect(z('20 cl Sahne')).toMatchObject({ menge: 200, einheit: 'ml' });
+  });
 });

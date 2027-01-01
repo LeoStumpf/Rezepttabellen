@@ -79,7 +79,7 @@ export function zutatAusZeile(zeile: string): ZutatTeile {
     const treffer = EINHEIT_ALIAS.find(([re]) => re.test(roh));
     if (treffer && danach.length) {
       einheit = treffer[1];
-      if (/^c/i.test(roh) && menge != null) menge = menge * 10;
+      if (/^(?:cl|centiliter)$/i.test(roh) && menge != null) menge = menge * 10;
       rest = danach.join(' ');
     } else if (/^knoblauchzehen?$/i.test(roh)) {
       // „2 Knoblauchzehen“
